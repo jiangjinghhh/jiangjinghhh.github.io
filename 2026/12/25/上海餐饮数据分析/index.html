@@ -1,0 +1,954 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>Python 数据清洗实践记录 | jiangjinghhh的博客</title><meta name="author" content="jiangjinghhh"><meta name="copyright" content="jiangjinghhh"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="Python 数据清洗实践记录 数据口径说明：本文各阶段行数与前后样例来自课程原始数据的实际运行结果。若重新运行脚本后数字有变化，以控制台输出和导出的 上海餐饮_清洗后.csv、上海餐饮_清洗后.xlsx 为准。  一、这次要洗的是什么数据原始数据是一份上海餐饮门店数据，共 96399 行、11 列，字段包括类别、行政区、点评数、口味、环境、服务、人均消费、经度、纬度、城市和评级等。初步探查发现，">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Python 数据清洗实践记录">
+<meta property="og:url" content="https://jiangjinghhh.github.io/2026/12/25/%E4%B8%8A%E6%B5%B7%E9%A4%90%E9%A5%AE%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/index.html">
+<meta property="og:site_name" content="jiangjinghhh的博客">
+<meta property="og:description" content="Python 数据清洗实践记录 数据口径说明：本文各阶段行数与前后样例来自课程原始数据的实际运行结果。若重新运行脚本后数字有变化，以控制台输出和导出的 上海餐饮_清洗后.csv、上海餐饮_清洗后.xlsx 为准。  一、这次要洗的是什么数据原始数据是一份上海餐饮门店数据，共 96399 行、11 列，字段包括类别、行政区、点评数、口味、环境、服务、人均消费、经度、纬度、城市和评级等。初步探查发现，">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://jiangjinghhh.github.io/img/cover-book.jpg">
+<meta property="article:published_time" content="2026-12-25T02:30:00.000Z">
+<meta property="article:modified_time" content="2026-12-25T14:40:04.000Z">
+<meta property="article:author" content="jiangjinghhh">
+<meta property="article:tag" content="劳动教育">
+<meta property="article:tag" content="Python">
+<meta property="article:tag" content="数据清洗">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://jiangjinghhh.github.io/img/cover-book.jpg"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Python 数据清洗实践记录",
+  "url": "https://jiangjinghhh.github.io/2026/12/25/%E4%B8%8A%E6%B5%B7%E9%A4%90%E9%A5%AE%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/",
+  "image": "https://jiangjinghhh.github.io/img/cover-book.jpg",
+  "datePublished": "2026-12-25T02:30:00.000Z",
+  "dateModified": "2026-12-25T14:40:04.000Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "jiangjinghhh",
+      "url": "https://jiangjinghhh.github.io"
+    }
+  ]
+}</script><link rel="shortcut icon" href="/img/favicon.png"><link rel="canonical" href="https://jiangjinghhh.github.io/2026/12/25/%E4%B8%8A%E6%B5%B7%E9%A4%90%E9%A5%AE%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css?v=5.7.3"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.3.1/css/all.min.css"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        try {
+          const data = { value }
+
+          if (ttl != null) {
+            data.expiry = Date.now() + ttl * 86400000
+          }
+
+          localStorage.setItem(key, JSON.stringify(data))
+        } catch (e) {
+          console.error(e)
+        }
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return
+
+        try {
+          const data = JSON.parse(itemStr)
+
+          if (data.expiry && Date.now() > data.expiry) {
+            localStorage.removeItem(key)
+            return
+          }
+
+          return data.value
+        } catch {
+          localStorage.removeItem(key)
+        }
+      }
+    }
+
+    const scriptCache = new Map()
+    const cssCache = new Map()
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => {
+        if (scriptCache.has(url)) {
+          return scriptCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const script = document.createElement('script')
+
+          script.src = url
+          script.async = true
+
+          for (const key in attr) {
+            script.setAttribute(key, attr[key])
+          }
+
+          script.onload = resolve
+          script.onerror = reject
+
+          document.head.appendChild(script)
+        })
+
+        scriptCache.set(url, promise)
+
+        return promise
+      },
+      getCSS: (url, id) => {
+        if (cssCache.has(url)) {
+          return cssCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const link = document.createElement('link')
+
+          link.rel = 'stylesheet'
+          link.href = url
+
+          if (id) {
+            link.id = id
+          }
+
+          link.onload = resolve
+          link.onerror = reject
+
+          document.head.appendChild(link)
+        })
+
+        cssCache.set(url, promise)
+
+        return promise
+      },
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const metaThemeColor = document.querySelector('meta[name="theme-color"]')
+      const activateDarkMode = () => {
+        document.documentElement.dataset.theme = 'dark'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#0d0d0d')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.dataset.theme = 'light'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#ffffff')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: undefined,
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":false},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'null',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid@4.13.1/dist/infinitegrid.min.js',
+    buttonText: '加载更多',
+    errorText: '画廊加载失败'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: 'Python 数据清洗实践记录',
+  isHighlightShrink: false,
+  isToc: true,
+  pageType: 'post'
+}</script><style> #page-header:before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(6, 35, 32, .28), rgba(6, 35, 32, .58)); z-index: 1; } #page-header .site-title, #page-header .subtitle { position: relative; z-index: 2; text-shadow: 0 2px 14px rgba(0,0,0,.35); } #recent-posts .recent-post-item { border-radius: 18px; overflow: hidden; } #aside-content .card-widget { border-radius: 18px; } @media (max-width: 768px) { #page-header { height: 78vh !important; } } </style><meta name="generator" content="Hexo 6.3.0"></head><body><div class="post" id="body-wrap"><header class="post-bg" id="page-header" style="background-image: url(/img/cover-book.jpg);"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">jiangjinghhh的博客</span></a><a class="nav-page-title" href="/"><span class="site-name">Python 数据清洗实践记录</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  返回首页</span></span></a></span><div id="menus"></div></nav><div id="post-info"><h1 class="post-title">Python 数据清洗实践记录</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2026-12-25T02:30:00.000Z" title="发表于 2026-12-25 10:30:00">2026-12-25</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-12-25T14:40:04.000Z" title="更新于 2026-12-25 22:40:04">2026-12-25</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E5%8A%B3%E5%8A%A8%E7%BA%AA%E5%AE%9E/">劳动纪实</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">浏览量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><h1 id="Python-数据清洗实践记录"><a href="#Python-数据清洗实践记录" class="headerlink" title="Python 数据清洗实践记录"></a>Python 数据清洗实践记录</h1><blockquote>
+<p><strong>数据口径说明</strong>：本文各阶段行数与前后样例来自课程原始数据的实际运行结果。若重新运行脚本后数字有变化，以控制台输出和导出的 <code>上海餐饮_清洗后.csv</code>、<code>上海餐饮_清洗后.xlsx</code> 为准。</p>
+</blockquote>
+<h2 id="一、这次要洗的是什么数据"><a href="#一、这次要洗的是什么数据" class="headerlink" title="一、这次要洗的是什么数据"></a>一、这次要洗的是什么数据</h2><p>原始数据是一份上海餐饮门店数据，共 96399 行、11 列，字段包括类别、行政区、点评数、口味、环境、服务、人均消费、经度、纬度、城市和评级等。初步探查发现，评级整列为空，城市列只有“上海市”一个取值，行政区字段带有前后空格；数据中既有整行完全相同的重复记录，也有同一门店因个别字段不同而形成的重复记录。口味、环境、服务三列存在较多 0 值，少量记录缺少类别或行政区，还有个别经纬度落在上海合理范围之外。</p>
+<p>清洗时先保留原始数据副本，后续所有处理都在副本上进行，避免直接覆盖原始文件。如果文件编码不是常见的 UTF-8 格式，程序会依次尝试其他中文编码；如果找不到原始文件，则会给出明确提示并停止运行，而不是生成没有依据的结果。</p>
+<h2 id="二、清洗的主要步骤"><a href="#二、清洗的主要步骤" class="headerlink" title="二、清洗的主要步骤"></a>二、清洗的主要步骤</h2><h3 id="任务-1：读取数据、复制副本与初步探查"><a href="#任务-1：读取数据、复制副本与初步探查" class="headerlink" title="任务 1：读取数据、复制副本与初步探查"></a>任务 1：读取数据、复制副本与初步探查</h3><p>读取原始数据后，先查看数据规模、字段名称、缺失值数量和重复记录数量，判断哪些列可以删除、哪些字段需要进一步处理。这样做可以避免在没有了解数据结构的情况下直接删除记录。</p>
+<h3 id="任务-2：删除空列、常量城市列并清理行政区空格"><a href="#任务-2：删除空列、常量城市列并清理行政区空格" class="headerlink" title="任务 2：删除空列、常量城市列并清理行政区空格"></a>任务 2：删除空列、常量城市列并清理行政区空格</h3><p>首先删除整列都为空的字段，再删除只有“上海市”一个取值的城市列。随后对行政区和类别等文本字段去除首尾空格。这一步不会改变记录行数，但会使列数由 11 列减少到 9 列。</p>
+<p>去除空格看似只是格式整理，却会影响后续分组、去重和统计。例如“浦东新区”和“ 浦东新区 ”如果不统一，可能被识别成两个不同的行政区。</p>
+<h3 id="任务-3：整行去重与业务键去重"><a href="#任务-3：整行去重与业务键去重" class="headerlink" title="任务 3：整行去重与业务键去重"></a>任务 3：整行去重与业务键去重</h3><p>第一轮删除所有字段完全一致的重复行。第二轮按照类别、行政区、经度和纬度判断是否为同一家门店。对于坐标相同但其他信息略有差异的记录，先比较信息完整程度，再保留信息更完整的一条。</p>
+<p>仅进行整行去重，只能识别完全相同的复制记录，无法发现同一门店因评分、点评数等字段更新而产生的重复，因此需要进一步使用业务字段进行判断。</p>
+<h3 id="任务-4：缺失值与伪缺失处理"><a href="#任务-4：缺失值与伪缺失处理" class="headerlink" title="任务 4：缺失值与伪缺失处理"></a>任务 4：缺失值与伪缺失处理</h3><p>类别或行政区缺失的记录无法判断门店类型和所属区域，因此直接删除。口味、环境和服务中的 0 不能简单理解为真实评分，而更可能是未评分或数据缺失。处理时先将这些 0 视为缺失值，再分别使用对应字段的中位数进行填充。</p>
+<p>点评数和人均消费为 0 的情况不能与评分缺失完全等同。它们可能表示暂无点评或价格未采集，是否删除需要结合分析目的判断，因此本报告没有仅依据这两个字段批量删除记录。</p>
+<h3 id="任务-5：异常坐标过滤"><a href="#任务-5：异常坐标过滤" class="headerlink" title="任务 5：异常坐标过滤"></a>任务 5：异常坐标过滤</h3><p>根据上海的大致地理范围，将经度限定在 120.85 至 122.12 之间，将纬度限定在 30.68 至 31.88 之间。超出该范围的坐标可能是录入错误，也可能是外地门店，需要从本次上海餐饮分析中过滤。</p>
+<h3 id="任务-6：导出与各阶段行数统计"><a href="#任务-6：导出与各阶段行数统计" class="headerlink" title="任务 6：导出与各阶段行数统计"></a>任务 6：导出与各阶段行数统计</h3><p>完成清洗后，将结果同时导出为 CSV 和 Excel 文件。CSV 使用带 BOM 的 UTF-8 编码，便于在 Excel 中正常显示中文。每个处理阶段结束后都记录当前行数，方便核对数据在哪一步减少以及减少了多少。</p>
+<h2 id="三、手工清洗与脚本自动化清洗的对比"><a href="#三、手工清洗与脚本自动化清洗的对比" class="headerlink" title="三、手工清洗与脚本自动化清洗的对比"></a>三、手工清洗与脚本自动化清洗的对比</h2><p>同一份数据如果只使用 Excel 手工处理，近十万行需要反复筛选、排序和逐条删除，耗时较长，也容易出现漏删、误删。脚本把清洗规则固定下来后，可以重复执行，结果更加一致，也便于检查每一步处理了多少数据。</p>
+<table>
+<thead>
+<tr>
+<th align="center">对比维度</th>
+<th>手工清洗（Excel 逐条处理）</th>
+<th>脚本自动化清洗（Python）</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="center">处理规模</td>
+<td>肉眼一次只能盯住几百行，9.6 万行很难看全</td>
+<td>一次读入全部数据，十万行也能处理</td>
+</tr>
+<tr>
+<td align="center">耗时</td>
+<td>反复筛选、排序，至少数小时甚至数天</td>
+<td>全流程秒级完成，可反复运行</td>
+</tr>
+<tr>
+<td align="center">重复判定</td>
+<td>排序后逐行比对，难以识别经纬度相同、字段略有差异的门店</td>
+<td>可按整行和业务字段进行两轮去重</td>
+</tr>
+<tr>
+<td align="center">伪缺失处理</td>
+<td>先筛出大量 0 值，再手工计算中位数并填充</td>
+<td>可统一识别缺失值并按字段中位数填充</td>
+</tr>
+<tr>
+<td align="center">异常坐标</td>
+<td>按区间人工挑出，容易看漏</td>
+<td>可按照经纬度范围一次性筛选</td>
+</tr>
+<tr>
+<td align="center">可复现性</td>
+<td>每份新数据都要重新操作一遍，步骤留在脑子里</td>
+<td>一条命令即可重跑，规则固定、可交给他人核对</td>
+</tr>
+<tr>
+<td align="center">出错风险</td>
+<td>手滑、误删原始表后难以恢复</td>
+<td>原始数据只读，每步都有行数记录</td>
+</tr>
+<tr>
+<td align="center">结果一致性</td>
+<td>换人操作、多次操作结果可能不同</td>
+<td>同样的输入通常得到同样的输出</td>
+</tr>
+</tbody></table>
+<p>手工清洗并非没有价值。在小样本上排查问题、判断规则是否合理时，逐行查看更直接。但当数据量达到十万行，而且规则明确、需要反复执行时，自动化的优势更加明显。实际做法应当是“脚本为主、手工抽查”：脚本负责批量执行，人负责定义规则、抽查结果和处理例外。</p>
+<h2 id="四、个人思考"><a href="#四、个人思考" class="headerlink" title="四、个人思考"></a>四、个人思考</h2><p>第一，自动化替代的是“重复动作”，不是“劳动判断”。脚本确实能够在短时间内处理大量 0 值和重复行，但前提是有人先判断 0 分是未评分还是真实差评、哪几个字段能够代表同一家门店、经纬度边界应当如何划定。这些规则来自对业务的理解，程序只是把判断固化下来。</p>
+<p>第二，手工劳动是理解问题的入口。如果不先手工查看几十行数据，就不容易注意到行政区前的空格、同一门店的重复以及评分 0 与缺失值之间的区别。手工清洗的价值不只在于节省时间，更在于让人真正认识数据“脏”在哪里。</p>
+<p>第三，工具把劳动的重心从“执行”转移到“设计与核对”。过去大量时间花在筛选、复制和粘贴上，现在可以把精力放在定义清洗规则、验证结果和解释异常上。这不是劳动消失，而是劳动形态从重复操作转向判断、设计和承担责任。</p>
+<p>第四，作为数据相关专业的学生，会使用工具本身就是一种劳动能力。具体函数可以查阅，但把不同处理步骤组合成一条可复现、可核对的流程，并对最终结果负责，才是难以被简单替代的部分。</p>
+<h2 id="五、清洗前数据样例（原始数据前-50-行）"><a href="#五、清洗前数据样例（原始数据前-50-行）" class="headerlink" title="五、清洗前数据样例（原始数据前 50 行）"></a>五、清洗前数据样例（原始数据前 50 行）</h2><p>下表为原始数据前 50 行，类别按竖排显示、行政区每两个字换行，便于在窄列中阅读。可以看到重复行、评分 0 值、行政区空格等问题。</p>
+<h2 id="六、清洗后数据样例（前-50-行）"><a href="#六、清洗后数据样例（前-50-行）" class="headerlink" title="六、清洗后数据样例（前 50 行）"></a>六、清洗后数据样例（前 50 行）</h2><p>下表为清洗结果的前 50 行（为便于核对，按点评数降序展示；导出文件保持脚本处理后的顺序）。行政区空格已去除，重复门店只保留信息更完整的一条，评分 0 值已用中位数填充，坐标均落在上海范围内。</p>
+<table>
+<thead>
+<tr>
+<th align="right">序号</th>
+<th align="center">类别</th>
+<th align="center">行政区</th>
+<th align="right">点评数</th>
+<th align="right">口味</th>
+<th align="right">环境</th>
+<th align="right">服务</th>
+<th align="right">人均消费</th>
+<th align="right">Lng</th>
+<th align="right">Lat</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="right">1</td>
+<td align="center">川<br>菜</td>
+<td align="center">黄浦<br>区</td>
+<td align="right">38643</td>
+<td align="right">7.4</td>
+<td align="right">6.6</td>
+<td align="right">6.4</td>
+<td align="right">67</td>
+<td align="right">121.475579</td>
+<td align="right">31.229040</td>
+</tr>
+<tr>
+<td align="right">2</td>
+<td align="center">火<br>锅</td>
+<td align="center">浦东<br>新区</td>
+<td align="right">35708</td>
+<td align="right">8.3</td>
+<td align="right">8.0</td>
+<td align="right">8.2</td>
+<td align="right">118</td>
+<td align="right">121.511822</td>
+<td align="right">31.231746</td>
+</tr>
+<tr>
+<td align="right">3</td>
+<td align="center">快<br>餐</td>
+<td align="center">黄浦<br>区</td>
+<td align="right">33183</td>
+<td align="right">7.9</td>
+<td align="right">7.4</td>
+<td align="right">7.5</td>
+<td align="right">49</td>
+<td align="right">121.476165</td>
+<td align="right">31.228789</td>
+</tr>
+<tr>
+<td align="right">4</td>
+<td align="center">火<br>锅</td>
+<td align="center">虹口<br>区</td>
+<td align="right">33146</td>
+<td align="right">8.7</td>
+<td align="right">8.6</td>
+<td align="right">8.6</td>
+<td align="right">123</td>
+<td align="right">121.473874</td>
+<td align="right">31.272435</td>
+</tr>
+<tr>
+<td align="right">5</td>
+<td align="center">浙<br>菜</td>
+<td align="center">长宁<br>区</td>
+<td align="right">32881</td>
+<td align="right">8.5</td>
+<td align="right">8.9</td>
+<td align="right">8.3</td>
+<td align="right">82</td>
+<td align="right">121.411997</td>
+<td align="right">31.220973</td>
+</tr>
+<tr>
+<td align="right">6</td>
+<td align="center">疆<br>菜</td>
+<td align="center">杨浦<br>区</td>
+<td align="right">30859</td>
+<td align="right">8.8</td>
+<td align="right">8.5</td>
+<td align="right">8.4</td>
+<td align="right">91</td>
+<td align="right">121.508851</td>
+<td align="right">31.305066</td>
+</tr>
+<tr>
+<td align="right">7</td>
+<td align="center">火<br>锅</td>
+<td align="center">黄浦<br>区</td>
+<td align="right">27893</td>
+<td align="right">9.0</td>
+<td align="right">8.3</td>
+<td align="right">8.8</td>
+<td align="right">144</td>
+<td align="right">121.476251</td>
+<td align="right">31.228964</td>
+</tr>
+<tr>
+<td align="right">8</td>
+<td align="center">南<br>菜</td>
+<td align="center">黄浦<br>区</td>
+<td align="right">27861</td>
+<td align="right">8.4</td>
+<td align="right">8.8</td>
+<td align="right">8.6</td>
+<td align="right">95</td>
+<td align="right">121.471230</td>
+<td align="right">31.236340</td>
+</tr>
+<tr>
+<td align="right">9</td>
+<td align="center">海<br>鲜</td>
+<td align="center">虹口<br>区</td>
+<td align="right">27604</td>
+<td align="right">8.6</td>
+<td align="right">8.5</td>
+<td align="right">8.7</td>
+<td align="right">112</td>
+<td align="right">121.473874</td>
+<td align="right">31.272435</td>
+</tr>
+<tr>
+<td align="right">10</td>
+<td align="center">火<br>锅</td>
+<td align="center">卢湾<br>区</td>
+<td align="right">27043</td>
+<td align="right">9.1</td>
+<td align="right">8.7</td>
+<td align="right">8.9</td>
+<td align="right">135</td>
+<td align="right">121.463216</td>
+<td align="right">31.208563</td>
+</tr>
+<tr>
+<td align="right">11</td>
+<td align="center">火<br>锅</td>
+<td align="center">徐汇<br>区</td>
+<td align="right">26820</td>
+<td align="right">7.7</td>
+<td align="right">6.9</td>
+<td align="right">7.2</td>
+<td align="right">88</td>
+<td align="right">121.440821</td>
+<td align="right">31.198939</td>
+</tr>
+<tr>
+<td align="right">12</td>
+<td align="center">疆<br>菜</td>
+<td align="center">浦东<br>新区</td>
+<td align="right">26159</td>
+<td align="right">9.0</td>
+<td align="right">8.7</td>
+<td align="right">8.6</td>
+<td align="right">93</td>
+<td align="right">121.523222</td>
+<td align="right">31.224958</td>
+</tr>
+<tr>
+<td align="right">13</td>
+<td align="center">亚<br>菜</td>
+<td align="center">黄浦<br>区</td>
+<td align="right">25785</td>
+<td align="right">8.4</td>
+<td align="right">8.7</td>
+<td align="right">8.3</td>
+<td align="right">98</td>
+<td align="right">121.480033</td>
+<td align="right">31.238817</td>
+</tr>
+<tr>
+<td align="right">14</td>
+<td align="center">料<br>理</td>
+<td align="center">黄浦<br>区</td>
+<td align="right">25739</td>
+<td align="right">7.7</td>
+<td align="right">7.5</td>
+<td align="right">7.4</td>
+<td align="right">82</td>
+<td align="right">121.471230</td>
+<td align="right">31.236340</td>
+</tr>
+<tr>
+<td align="right">15</td>
+<td align="center">粤<br>菜</td>
+<td align="center">徐汇<br>区</td>
+<td align="right">25365</td>
+<td align="right">7.7</td>
+<td align="right">7.7</td>
+<td align="right">7.0</td>
+<td align="right">99</td>
+<td align="right">121.453414</td>
+<td align="right">31.217402</td>
+</tr>
+<tr>
+<td align="right">16</td>
+<td align="center">美<br>食</td>
+<td align="center">静安<br>区</td>
+<td align="right">25191</td>
+<td align="right">8.3</td>
+<td align="right">9.0</td>
+<td align="right">8.7</td>
+<td align="right">147</td>
+<td align="right">121.441806</td>
+<td align="right">31.227472</td>
+</tr>
+<tr>
+<td align="right">17</td>
+<td align="center">川<br>菜</td>
+<td align="center">静安<br>区</td>
+<td align="right">24531</td>
+<td align="right">7.7</td>
+<td align="right">7.4</td>
+<td align="right">6.9</td>
+<td align="right">94</td>
+<td align="right">121.461839</td>
+<td align="right">31.229924</td>
+</tr>
+<tr>
+<td align="right">18</td>
+<td align="center">浙<br>菜</td>
+<td align="center">静安<br>区</td>
+<td align="right">24257</td>
+<td align="right">7.5</td>
+<td align="right">6.8</td>
+<td align="right">6.5</td>
+<td align="right">107</td>
+<td align="right">121.447409</td>
+<td align="right">31.219781</td>
+</tr>
+<tr>
+<td align="right">19</td>
+<td align="center">火<br>锅</td>
+<td align="center">黄浦<br>区</td>
+<td align="right">24047</td>
+<td align="right">8.9</td>
+<td align="right">8.8</td>
+<td align="right">8.8</td>
+<td align="right">132</td>
+<td align="right">121.475579</td>
+<td align="right">31.229040</td>
+</tr>
+<tr>
+<td align="right">20</td>
+<td align="center">亚<br>菜</td>
+<td align="center">浦东<br>新区</td>
+<td align="right">23903</td>
+<td align="right">7.7</td>
+<td align="right">7.6</td>
+<td align="right">7.3</td>
+<td align="right">116</td>
+<td align="right">121.494814</td>
+<td align="right">31.238847</td>
+</tr>
+<tr>
+<td align="right">21</td>
+<td align="center">粤<br>菜</td>
+<td align="center">卢湾<br>区</td>
+<td align="right">23589</td>
+<td align="right">7.0</td>
+<td align="right">6.2</td>
+<td align="right">6.1</td>
+<td align="right">81</td>
+<td align="right">121.461615</td>
+<td align="right">31.220493</td>
+</tr>
+<tr>
+<td align="right">22</td>
+<td align="center">粤<br>菜</td>
+<td align="center">徐汇<br>区</td>
+<td align="right">23451</td>
+<td align="right">8.3</td>
+<td align="right">8.4</td>
+<td align="right">7.8</td>
+<td align="right">87</td>
+<td align="right">121.432480</td>
+<td align="right">31.198936</td>
+</tr>
+<tr>
+<td align="right">23</td>
+<td align="center">浙<br>菜</td>
+<td align="center">闸北<br>区</td>
+<td align="right">23351</td>
+<td align="right">7.1</td>
+<td align="right">7.3</td>
+<td align="right">6.9</td>
+<td align="right">68</td>
+<td align="right">121.467628</td>
+<td align="right">31.244982</td>
+</tr>
+<tr>
+<td align="right">24</td>
+<td align="center">川<br>菜</td>
+<td align="center">浦东<br>新区</td>
+<td align="right">23199</td>
+<td align="right">8.8</td>
+<td align="right">8.7</td>
+<td align="right">9.1</td>
+<td align="right">112</td>
+<td align="right">121.518869</td>
+<td align="right">31.230796</td>
+</tr>
+<tr>
+<td align="right">25</td>
+<td align="center">亚<br>菜</td>
+<td align="center">闸北<br>区</td>
+<td align="right">23133</td>
+<td align="right">7.9</td>
+<td align="right">7.5</td>
+<td align="right">7.2</td>
+<td align="right">104</td>
+<td align="right">121.447025</td>
+<td align="right">31.276366</td>
+</tr>
+<tr>
+<td align="right">26</td>
+<td align="center">川<br>菜</td>
+<td align="center">黄浦<br>区</td>
+<td align="right">22949</td>
+<td align="right">8.0</td>
+<td align="right">7.9</td>
+<td align="right">7.5</td>
+<td align="right">101</td>
+<td align="right">121.478139</td>
+<td align="right">31.237514</td>
+</tr>
+<tr>
+<td align="right">27</td>
+<td align="center">本<br>菜</td>
+<td align="center">长宁<br>区</td>
+<td align="right">22853</td>
+<td align="right">9.1</td>
+<td align="right">9.1</td>
+<td align="right">9.1</td>
+<td align="right">364</td>
+<td align="right">121.399454</td>
+<td align="right">31.206371</td>
+</tr>
+<tr>
+<td align="right">28</td>
+<td align="center">浙<br>菜</td>
+<td align="center">徐汇<br>区</td>
+<td align="right">22685</td>
+<td align="right">8.6</td>
+<td align="right">9.0</td>
+<td align="right">8.5</td>
+<td align="right">89</td>
+<td align="right">121.433990</td>
+<td align="right">31.197045</td>
+</tr>
+<tr>
+<td align="right">29</td>
+<td align="center">粤<br>菜</td>
+<td align="center">虹口<br>区</td>
+<td align="right">22422</td>
+<td align="right">7.3</td>
+<td align="right">7.6</td>
+<td align="right">7.1</td>
+<td align="right">69</td>
+<td align="right">121.473874</td>
+<td align="right">31.272435</td>
+</tr>
+<tr>
+<td align="right">30</td>
+<td align="center">川<br>菜</td>
+<td align="center">卢湾<br>区</td>
+<td align="right">22354</td>
+<td align="right">8.3</td>
+<td align="right">8.5</td>
+<td align="right">8.6</td>
+<td align="right">119</td>
+<td align="right">121.463896</td>
+<td align="right">31.208514</td>
+</tr>
+<tr>
+<td align="right">31</td>
+<td align="center">浙<br>菜</td>
+<td align="center">黄浦<br>区</td>
+<td align="right">22075</td>
+<td align="right">8.3</td>
+<td align="right">8.3</td>
+<td align="right">8.1</td>
+<td align="right">68</td>
+<td align="right">121.466277</td>
+<td align="right">31.234397</td>
+</tr>
+<tr>
+<td align="right">32</td>
+<td align="center">浙<br>菜</td>
+<td align="center">黄浦<br>区</td>
+<td align="right">21968</td>
+<td align="right">8.2</td>
+<td align="right">8.3</td>
+<td align="right">8.1</td>
+<td align="right">64</td>
+<td align="right">121.470942</td>
+<td align="right">31.237064</td>
+</tr>
+<tr>
+<td align="right">33</td>
+<td align="center">火<br>锅</td>
+<td align="center">黄浦<br>区</td>
+<td align="right">21760</td>
+<td align="right">8.5</td>
+<td align="right">8.4</td>
+<td align="right">8.2</td>
+<td align="right">154</td>
+<td align="right">121.476845</td>
+<td align="right">31.228456</td>
+</tr>
+<tr>
+<td align="right">34</td>
+<td align="center">川<br>菜</td>
+<td align="center">杨浦<br>区</td>
+<td align="right">21686</td>
+<td align="right">8.6</td>
+<td align="right">8.3</td>
+<td align="right">9.0</td>
+<td align="right">121</td>
+<td align="right">121.506753</td>
+<td align="right">31.299846</td>
+</tr>
+<tr>
+<td align="right">35</td>
+<td align="center">西<br>餐</td>
+<td align="center">徐汇<br>区</td>
+<td align="right">21475</td>
+<td align="right">7.1</td>
+<td align="right">6.9</td>
+<td align="right">6.7</td>
+<td align="right">60</td>
+<td align="right">121.429463</td>
+<td align="right">31.179851</td>
+</tr>
+<tr>
+<td align="right">36</td>
+<td align="center">快<br>餐</td>
+<td align="center">黄浦<br>区</td>
+<td align="right">21166</td>
+<td align="right">7.8</td>
+<td align="right">7.2</td>
+<td align="right">7.4</td>
+<td align="right">44</td>
+<td align="right">121.469714</td>
+<td align="right">31.237844</td>
+</tr>
+<tr>
+<td align="right">37</td>
+<td align="center">火<br>锅</td>
+<td align="center">长宁<br>区</td>
+<td align="right">20925</td>
+<td align="right">8.5</td>
+<td align="right">8.2</td>
+<td align="right">8.2</td>
+<td align="right">118</td>
+<td align="right">121.411997</td>
+<td align="right">31.220973</td>
+</tr>
+<tr>
+<td align="right">38</td>
+<td align="center">西<br>餐</td>
+<td align="center">黄浦<br>区</td>
+<td align="right">20721</td>
+<td align="right">7.2</td>
+<td align="right">7.5</td>
+<td align="right">7.5</td>
+<td align="right">144</td>
+<td align="right">121.469154</td>
+<td align="right">31.237059</td>
+</tr>
+<tr>
+<td align="right">39</td>
+<td align="center">火<br>锅</td>
+<td align="center">黄浦<br>区</td>
+<td align="right">20529</td>
+<td align="right">9.1</td>
+<td align="right">8.9</td>
+<td align="right">9.1</td>
+<td align="right">160</td>
+<td align="right">121.476165</td>
+<td align="right">31.228789</td>
+</tr>
+<tr>
+<td align="right">40</td>
+<td align="center">川<br>菜</td>
+<td align="center">宝山<br>区</td>
+<td align="right">19728</td>
+<td align="right">8.9</td>
+<td align="right">8.9</td>
+<td align="right">9.0</td>
+<td align="right">105</td>
+<td align="right">121.484116</td>
+<td align="right">31.395529</td>
+</tr>
+<tr>
+<td align="right">41</td>
+<td align="center">疆<br>菜</td>
+<td align="center">徐汇<br>区</td>
+<td align="right">19671</td>
+<td align="right">8.1</td>
+<td align="right">7.7</td>
+<td align="right">7.6</td>
+<td align="right">85</td>
+<td align="right">121.438438</td>
+<td align="right">31.191898</td>
+</tr>
+<tr>
+<td align="right">42</td>
+<td align="center">火<br>锅</td>
+<td align="center">长宁<br>区</td>
+<td align="right">19441</td>
+<td align="right">7.8</td>
+<td align="right">8.0</td>
+<td align="right">7.6</td>
+<td align="right">108</td>
+<td align="right">121.411876</td>
+<td align="right">31.221049</td>
+</tr>
+<tr>
+<td align="right">43</td>
+<td align="center">助<br>餐</td>
+<td align="center">浦东<br>新区</td>
+<td align="right">19427</td>
+<td align="right">6.7</td>
+<td align="right">7.1</td>
+<td align="right">6.2</td>
+<td align="right">207</td>
+<td align="right">121.494664</td>
+<td align="right">31.238749</td>
+</tr>
+<tr>
+<td align="right">44</td>
+<td align="center">美<br>食</td>
+<td align="center">静安<br>区</td>
+<td align="right">19406</td>
+<td align="right">8.7</td>
+<td align="right">9.0</td>
+<td align="right">8.7</td>
+<td align="right">170</td>
+<td align="right">121.423873</td>
+<td align="right">31.231151</td>
+</tr>
+<tr>
+<td align="right">45</td>
+<td align="center">火<br>锅</td>
+<td align="center">虹口<br>区</td>
+<td align="right">19173</td>
+<td align="right">9.1</td>
+<td align="right">8.9</td>
+<td align="right">9.0</td>
+<td align="right">137</td>
+<td align="right">121.473438</td>
+<td align="right">31.272862</td>
+</tr>
+<tr>
+<td align="right">46</td>
+<td align="center">粤<br>菜</td>
+<td align="center">卢湾<br>区</td>
+<td align="right">19153</td>
+<td align="right">8.1</td>
+<td align="right">8.1</td>
+<td align="right">8.0</td>
+<td align="right">76</td>
+<td align="right">121.471941</td>
+<td align="right">31.223621</td>
+</tr>
+<tr>
+<td align="right">47</td>
+<td align="center">粤<br>菜</td>
+<td align="center">卢湾<br>区</td>
+<td align="right">18869</td>
+<td align="right">7.2</td>
+<td align="right">6.8</td>
+<td align="right">6.6</td>
+<td align="right">71</td>
+<td align="right">121.473365</td>
+<td align="right">31.227182</td>
+</tr>
+<tr>
+<td align="right">48</td>
+<td align="center">川<br>菜</td>
+<td align="center">徐汇<br>区</td>
+<td align="right">18458</td>
+<td align="right">9.0</td>
+<td align="right">9.0</td>
+<td align="right">9.2</td>
+<td align="right">112</td>
+<td align="right">121.434231</td>
+<td align="right">31.194376</td>
+</tr>
+<tr>
+<td align="right">49</td>
+<td align="center">海<br>鲜</td>
+<td align="center">徐汇<br>区</td>
+<td align="right">18275</td>
+<td align="right">8.6</td>
+<td align="right">8.6</td>
+<td align="right">8.7</td>
+<td align="right">115</td>
+<td align="right">121.437875</td>
+<td align="right">31.191624</td>
+</tr>
+<tr>
+<td align="right">50</td>
+<td align="center">西<br>餐</td>
+<td align="center">浦东<br>新区</td>
+<td align="right">18070</td>
+<td align="right">8.5</td>
+<td align="right">8.7</td>
+<td align="right">8.3</td>
+<td align="right">103</td>
+<td align="right">121.517694</td>
+<td align="right">31.234464</td>
+</tr>
+</tbody></table>
+<h2 id="七、各阶段行数统计"><a href="#七、各阶段行数统计" class="headerlink" title="七、各阶段行数统计"></a>七、各阶段行数统计</h2><p>各阶段处理前后的行数如下（数据来自此前实际运行记录，提交前请以本机重新运行的控制台输出为准）：</p>
+<table>
+<thead>
+<tr>
+<th align="center">阶段</th>
+<th>处理内容</th>
+<th align="right">处理前</th>
+<th align="right">处理后</th>
+<th align="right">减少</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="center">任务2</td>
+<td>删除全空列、常量“城市”列，行政区去空格（列数 11→9）</td>
+<td align="right">96399</td>
+<td align="right">96399</td>
+<td align="right">0</td>
+</tr>
+<tr>
+<td align="center">任务3a</td>
+<td>整行完全重复去重</td>
+<td align="right">96399</td>
+<td align="right">77685</td>
+<td align="right">18714</td>
+</tr>
+<tr>
+<td align="center">任务3b</td>
+<td>按[类别,行政区,Lng,Lat]业务去重，保留信息更完整的一条</td>
+<td align="right">77685</td>
+<td align="right">64154</td>
+<td align="right">13531</td>
+</tr>
+<tr>
+<td align="center">任务4</td>
+<td>删除类别&#x2F;行政区缺失行；口味、环境、服务的 0 转 NaN 后中位数填充</td>
+<td align="right">64154</td>
+<td align="right">64037</td>
+<td align="right">117</td>
+</tr>
+<tr>
+<td align="center">任务5</td>
+<td>按 Lng 120.85–122.12、Lat 30.68–31.88 过滤越界坐标</td>
+<td align="right">64037</td>
+<td align="right">64028</td>
+<td align="right">9</td>
+</tr>
+<tr>
+<td align="center">合计</td>
+<td>原始数据到最终有效数据</td>
+<td align="right">96399</td>
+<td align="right">64028</td>
+<td align="right">32371（约 33.6%）</td>
+</tr>
+</tbody></table>
+<h2 id="八、小结与不足"><a href="#八、小结与不足" class="headerlink" title="八、小结与不足"></a>八、小结与不足</h2><p>这次实践让我体会到，数据清洗不是简单地“删脏数据”，而是一连串需要业务判断的取舍：整行重复与业务重复要分两轮处理，评分 0 与点评、人均为 0 的含义不同，经纬度边界要结合城市范围确定。脚本把这些判断固化为可复现的流程，人则保留定义规则、抽查结果和承担结论的责任。</p>
+<p>不足也很明显：截断的类别名（如“啡厅”“本菜”）无法仅凭现有信息恢复，强行改写等于编造；按经纬度和类别去重可能把坐标接近但实际不同的门店误判为重复；中位数填充会掩盖部分真实的评分差异。这些问题需要结合更多字段或人工核对来改进。</p>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://jiangjinghhh.github.io">jiangjinghhh</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://jiangjinghhh.github.io/2026/12/25/%E4%B8%8A%E6%B5%B7%E9%A4%90%E9%A5%AE%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/">https://jiangjinghhh.github.io/2026/12/25/%E4%B8%8A%E6%B5%B7%E9%A4%90%E9%A5%AE%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://jiangjinghhh.github.io" target="_blank">jiangjinghhh的博客</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/%E5%8A%B3%E5%8A%A8%E6%95%99%E8%82%B2/">劳动教育</a><a class="post-meta__tags" href="/tags/Python/">Python</a><a class="post-meta__tags" href="/tags/%E6%95%B0%E6%8D%AE%E6%B8%85%E6%B4%97/">数据清洗</a></div><div class="post-share"><div class="social-share" data-image="/img/cover-book.jpg" data-sites="facebook,x,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related" href="/2026/12/25/hello-world/" title="Hello World"><img class="cover" src="/img/cover-field.jpg" onerror="onerror=null;src='/img/404.jpg'" alt="cover of previous post"><div class="info"><div class="info-1"><div class="info-item-1">上一篇</div><div class="info-item-2">Hello World</div></div><div class="info-2"><div class="info-item-1">Welcome to Hexo! This is your very first post. Check documentation for more info. If you get any problems when using Hexo, you can find the answer in troubleshooting or you can ask me on GitHub. Quick StartCreate a new post1$ hexo new &quot;My New Post&quot;  More info: Writing Run server1$ hexo server  More info: Server Generate static files1$ hexo generate  More info: Generating Deploy to remote sites1$ hexo deploy  More info: Deployment </div></div></div></a><a class="pagination-related" href="/2026/12/25/leye-zhongguo/" title="乐业中国第二季观后感"><img class="cover" src="/img/cover-field.jpg" onerror="onerror=null;src='/img/404.jpg'" alt="cover of next post"><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">乐业中国第二季观后感</div></div><div class="info-2"><div class="info-item-1">观看《乐业中国》第二季，我看到了不同职业背后真实的努力与坚守。节目中的劳动者来自不同行业，他们的工作或许并不光鲜，也不一定轻松，但都需要耐心、责任和长期的坚持。每一份看似普通的工作，都有不为人知的困难，也都需要认真对待。 节目里的人物让我印象最深的，是他们面对问题时不逃避、不放弃的态度。遇到失败和挫折时，他们没有轻易停下脚步，而是不断总结经验、寻找新的解决办法。正是因为对工作的热爱和责任感，他们才能在平凡的岗位上做出不平凡的成绩。这让我明白，职业没有高低贵贱，真正值得敬佩的是脚踏实地、认真负责的人。 同时，我也认识到，一份好的工作不只是为了获得收入，更是为了实现自己的价值。每个人都有适合自己的方向，但只有不断学习、积累经验，才能在机会来临时做好准备。我们不能只看到别人成功的结果，却忽略他们背后长期的付出。 作为一名学生，我现在最重要的任务就是认真学习专业知识，培养自己的耐心和责任心。无论将来从事什么工作，都可能会遇到压力、困难和挑战。我要以节目中的劳动者为榜样，勇敢面对挫折，不轻易退缩，踏踏实实做好每一件小事。 今后，我会更加珍惜学习机会，积极提升自己的能力，在实践中不断成长。希...</div></div></div></a></nav></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="/img/butterfly-icon.png" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">jiangjinghhh</div><div class="author-info-description">我的Hexo个人博客</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">4</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">3</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">1</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/xxxxxx"><i class="fab fa-github"></i><span>Follow Me</span></a></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">This is my Blog</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#Python-%E6%95%B0%E6%8D%AE%E6%B8%85%E6%B4%97%E5%AE%9E%E8%B7%B5%E8%AE%B0%E5%BD%95"><span class="toc-number">1.</span> <span class="toc-text">Python 数据清洗实践记录</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%80%E3%80%81%E8%BF%99%E6%AC%A1%E8%A6%81%E6%B4%97%E7%9A%84%E6%98%AF%E4%BB%80%E4%B9%88%E6%95%B0%E6%8D%AE"><span class="toc-number">1.1.</span> <span class="toc-text">一、这次要洗的是什么数据</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BA%8C%E3%80%81%E6%B8%85%E6%B4%97%E7%9A%84%E4%B8%BB%E8%A6%81%E6%AD%A5%E9%AA%A4"><span class="toc-number">1.2.</span> <span class="toc-text">二、清洗的主要步骤</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BB%BB%E5%8A%A1-1%EF%BC%9A%E8%AF%BB%E5%8F%96%E6%95%B0%E6%8D%AE%E3%80%81%E5%A4%8D%E5%88%B6%E5%89%AF%E6%9C%AC%E4%B8%8E%E5%88%9D%E6%AD%A5%E6%8E%A2%E6%9F%A5"><span class="toc-number">1.2.1.</span> <span class="toc-text">任务 1：读取数据、复制副本与初步探查</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BB%BB%E5%8A%A1-2%EF%BC%9A%E5%88%A0%E9%99%A4%E7%A9%BA%E5%88%97%E3%80%81%E5%B8%B8%E9%87%8F%E5%9F%8E%E5%B8%82%E5%88%97%E5%B9%B6%E6%B8%85%E7%90%86%E8%A1%8C%E6%94%BF%E5%8C%BA%E7%A9%BA%E6%A0%BC"><span class="toc-number">1.2.2.</span> <span class="toc-text">任务 2：删除空列、常量城市列并清理行政区空格</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BB%BB%E5%8A%A1-3%EF%BC%9A%E6%95%B4%E8%A1%8C%E5%8E%BB%E9%87%8D%E4%B8%8E%E4%B8%9A%E5%8A%A1%E9%94%AE%E5%8E%BB%E9%87%8D"><span class="toc-number">1.2.3.</span> <span class="toc-text">任务 3：整行去重与业务键去重</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BB%BB%E5%8A%A1-4%EF%BC%9A%E7%BC%BA%E5%A4%B1%E5%80%BC%E4%B8%8E%E4%BC%AA%E7%BC%BA%E5%A4%B1%E5%A4%84%E7%90%86"><span class="toc-number">1.2.4.</span> <span class="toc-text">任务 4：缺失值与伪缺失处理</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BB%BB%E5%8A%A1-5%EF%BC%9A%E5%BC%82%E5%B8%B8%E5%9D%90%E6%A0%87%E8%BF%87%E6%BB%A4"><span class="toc-number">1.2.5.</span> <span class="toc-text">任务 5：异常坐标过滤</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BB%BB%E5%8A%A1-6%EF%BC%9A%E5%AF%BC%E5%87%BA%E4%B8%8E%E5%90%84%E9%98%B6%E6%AE%B5%E8%A1%8C%E6%95%B0%E7%BB%9F%E8%AE%A1"><span class="toc-number">1.2.6.</span> <span class="toc-text">任务 6：导出与各阶段行数统计</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%89%E3%80%81%E6%89%8B%E5%B7%A5%E6%B8%85%E6%B4%97%E4%B8%8E%E8%84%9A%E6%9C%AC%E8%87%AA%E5%8A%A8%E5%8C%96%E6%B8%85%E6%B4%97%E7%9A%84%E5%AF%B9%E6%AF%94"><span class="toc-number">1.3.</span> <span class="toc-text">三、手工清洗与脚本自动化清洗的对比</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9B%9B%E3%80%81%E4%B8%AA%E4%BA%BA%E6%80%9D%E8%80%83"><span class="toc-number">1.4.</span> <span class="toc-text">四、个人思考</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BA%94%E3%80%81%E6%B8%85%E6%B4%97%E5%89%8D%E6%95%B0%E6%8D%AE%E6%A0%B7%E4%BE%8B%EF%BC%88%E5%8E%9F%E5%A7%8B%E6%95%B0%E6%8D%AE%E5%89%8D-50-%E8%A1%8C%EF%BC%89"><span class="toc-number">1.5.</span> <span class="toc-text">五、清洗前数据样例（原始数据前 50 行）</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%AD%E3%80%81%E6%B8%85%E6%B4%97%E5%90%8E%E6%95%B0%E6%8D%AE%E6%A0%B7%E4%BE%8B%EF%BC%88%E5%89%8D-50-%E8%A1%8C%EF%BC%89"><span class="toc-number">1.6.</span> <span class="toc-text">六、清洗后数据样例（前 50 行）</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%83%E3%80%81%E5%90%84%E9%98%B6%E6%AE%B5%E8%A1%8C%E6%95%B0%E7%BB%9F%E8%AE%A1"><span class="toc-number">1.7.</span> <span class="toc-text">七、各阶段行数统计</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%AB%E3%80%81%E5%B0%8F%E7%BB%93%E4%B8%8E%E4%B8%8D%E8%B6%B3"><span class="toc-number">1.8.</span> <span class="toc-text">八、小结与不足</span></a></li></ol></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item"><a class="thumbnail" href="/2026/12/25/hello-world/" title="Hello World"><img src="/img/cover-field.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="Hello World"/></a><div class="content"><a class="title" href="/2026/12/25/hello-world/" title="Hello World">Hello World</a><time datetime="2026-12-25T15:16:24.394Z" title="发表于 2026-12-25 23:16:24">2026-12-25</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/2026/12/25/%E4%B8%8A%E6%B5%B7%E9%A4%90%E9%A5%AE%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/" title="Python 数据清洗实践记录"><img src="/img/cover-book.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="Python 数据清洗实践记录"/></a><div class="content"><a class="title" href="/2026/12/25/%E4%B8%8A%E6%B5%B7%E9%A4%90%E9%A5%AE%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/" title="Python 数据清洗实践记录">Python 数据清洗实践记录</a><time datetime="2026-12-25T02:30:00.000Z" title="发表于 2026-12-25 10:30:00">2026-12-25</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/2026/12/25/leye-zhongguo/" title="乐业中国第二季观后感"><img src="/img/cover-field.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="乐业中国第二季观后感"/></a><div class="content"><a class="title" href="/2026/12/25/leye-zhongguo/" title="乐业中国第二季观后感">乐业中国第二季观后感</a><time datetime="2026-12-24T16:50:00.000Z" title="发表于 2026-12-25 00:50:00">2026-12-25</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/2026/12/25/%E6%88%91%E7%9A%84%E5%8A%B3%E5%8A%A8%E6%95%99%E8%82%B2%E7%AC%AC%E4%B8%80%E7%AF%87%E8%A7%82%E5%90%8E%E6%84%9F/" title="《奇迹 笨小孩》观后感"><img src="/img/cover-book.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="《奇迹 笨小孩》观后感"/></a><div class="content"><a class="title" href="/2026/12/25/%E6%88%91%E7%9A%84%E5%8A%B3%E5%8A%A8%E6%95%99%E8%82%B2%E7%AC%AC%E4%B8%80%E7%AF%87%E8%A7%82%E5%90%8E%E6%84%9F/" title="《奇迹 笨小孩》观后感">《奇迹 笨小孩》观后感</a><time datetime="2026-12-24T16:37:07.000Z" title="发表于 2026-12-25 00:37:07">2026-12-25</time></div></div></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2025 - 2026 By jiangjinghhh</span><span class="framework-info"><span>框架 </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo 6.3.0</a><span class="footer-separator">|</span><span>主题 </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly 5.7.3</a></span></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js?v=5.7.3"></script><script src="/js/main.js?v=5.7.3"></script><div class="js-pjax"></div><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script></div></body></html>
